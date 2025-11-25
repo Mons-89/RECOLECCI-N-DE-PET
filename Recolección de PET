@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Recolección de PET — Campaña y estadísticas</title>
+  <meta name="description" content="Información y estadísticas sobre la recolección de PET y material de campaña publicitaria descargable." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- html2canvas for generating images from HTML -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Recolección de PET</h1>
+      <p class="tagline">Un proyecto para recolectar, reciclar y transformar botellas PET en recursos útiles.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="about" class="card">
+      <h2>¿Por qué recolectar PET?</h2>
+      <p>
+        El PET (tereftalato de polietileno) es uno de los plásticos más comunes en envases. Su recolección y reciclaje ayuda a reducir residuos, ahorrar energía y generar oportunidades económicas.
+      </p>
+      <ul>
+        <li>Reciclable y con alto valor en la industria.</li>
+        <li>Reduce la contaminación de suelos y océanos.</li>
+        <li>Genera empleo en cadenas de reciclaje.</li>
+      </ul>
+    </section>
+
+    <section id="stats" class="card">
+      <h2>Estadísticas de recolección</h2>
+      <div class="charts-grid">
+        <div class="chart-wrap">
+          <h3>Recolección mensual (kg)</h3>
+          <canvas id="lineChart" aria-label="Gráfica de recolección mensual" role="img"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <h3>Composición por origen</h3>
+          <canvas id="pieChart" aria-label="Gráfica de composición por origen" role="img"></canvas>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="downloadStatsPNG" class="btn">Descargar gráficas (PNG)</button>
+      </div>
+    </section>
+
+    <section id="campaign" class="card">
+      <h2>Producto: Poster / Publicación para campaña</h2>
+      <p>
+        Previsualiza y descarga un poster (1080×1080 px) listo para redes sociales. Personaliza el texto y descarga como imagen.
+      </p>
+
+      <div class="campaign-area">
+        <div id="poster" class="poster">
+          <!-- Poster visual (esta caja será convertida a imagen) -->
+          <div class="poster-header">
+            <svg class="logo" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#fff" d="M12 2L15 8H9L12 2zM6 20a6 6 0 0 1 12 0z"></path>
+            </svg>
+            <div class="poster-title">Juntos por más PET</div>
+          </div>
+
+          <div class="poster-body">
+            <h1 id="posterMainText">Recolecta PET, cambia el entorno</h1>
+            <p id="posterSubText">Lleva tus botellas al punto verde más cercano. ¡Tu acción cuenta!</p>
+          </div>
+
+          <div class="poster-footer">
+            <div class="cta">#RecolecciónPET • reciclaHoy</div>
+            <div class="small">Campaña: EcoAcción 2025</div>
+          </div>
+        </div>
+
+        <div class="campaign-controls">
+          <label for="mainText">Texto principal</label>
+          <input id="mainText" type="text" value="Recolecta PET, cambia el entorno" />
+          <label for="subText">Texto secundario</label>
+          <input id="subText" type="text" value="Lleva tus botellas al punto verde más cercano. ¡Tu acción cuenta!" />
+          <button id="renderPoster" class="btn">Actualizar poster</button>
+          <button id="downloadPoster" class="btn primary">Descargar poster (PNG)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="card">
+      <h2>Inicia una campaña</h2>
+      <p>Si quieres apoyo para implementar una campaña local de recolección de PET, completa este formulario:</p>
+      <form id="contactForm">
+        <label>Nombre / Organización
+          <input type="text" name="name" required />
+        </label>
+        <label>Email
+          <input type="email" name="email" required />
+        </label>
+        <label>Mensaje
+          <textarea name="message" rows="3"></textarea>
+        </label>
+        <button type="submit" class="btn primary">Enviar</button>
+      </form>
+    </section>
+
+    <footer class="site-footer">
+      <p>© 2025 Recolección de PET — Proyecto de ejemplo</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+/* Estilos básicos y layout */
+:root{
+  --bg:#f6f8fa;
+  --card:#ffffff;
+  --accent:#1e9b67;
+  --muted:#666;
+  --container-width:1100px;
+  --poster-bg:linear-gradient(135deg,#18a17a,#4dd3a1);
+}
+
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#222;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.container{max-width:var(--container-width);margin:0 auto;padding:24px}
+
+.site-header{
+  background:var(--accent);
+  color:white;
+  padding:24px 0;
+}
+.site-header .container{display:flex;flex-direction:column;gap:6px}
+.tagline{opacity:0.95;margin:0;font-weight:500}
+
+.card{
+  background:var(--card);
+  border-radius:10px;
+  padding:18px;
+  margin:18px 0;
+  box-shadow:0 4px 18px rgba(16,24,40,0.06);
+}
+
+.charts-grid{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+.chart-wrap{padding:8px}
+.chart-wrap canvas{width:100%;height:260px}
+
+.controls{margin-top:12px}
+
+.btn{
+  background:#eee;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;margin-right:8px;
+}
+.btn:hover{filter:brightness(.97)}
+.btn.primary{background:var(--accent);color:white;border-radius:8px}
+
+/* Campaign section */
+.campaign-area{display:flex;gap:18px;align-items:flex-start}
+.poster{
+  width:360px;height:360px;border-radius:12px;color:white;padding:18px;display:flex;
+  flex-direction:column;justify-content:space-between;background:var(--poster-bg);
+  box-shadow:0 10px 30px rgba(16,24,40,0.18);
+}
+.poster-header{display:flex;gap:12px;align-items:center}
+.poster .logo{background:rgba(255,255,255,0.12);padding:8px;border-radius:8px}
+.poster-title{font-weight:700}
+.poster-body h1{font-size:20px;margin:10px 0 6px}
+.poster-body p{margin:0;opacity:0.95}
+.poster-footer{display:flex;flex-direction:column;gap:6px}
+.cta{font-weight:700}
+
+.campaign-controls{display:flex;flex-direction:column;gap:8px;width:320px}
+.campaign-controls input{padding:10px;border-radius:8px;border:1px solid #ddd}
+.campaign-controls label{font-size:13px;color:var(--muted)}
+
+/* Contact form */
+form{display:flex;flex-direction:column;gap:8px}
+input[type="text"],input[type="email"],textarea{padding:10px;border-radius:8px;border:1px solid #ddd}
+
+/* Footer */
+.site-footer{padding:12px;margin:8px 0;text-align:center;color:var(--muted)}
+
+/* Responsive */
+@media (max-width:900px){
+  .charts-grid{grid-template-columns:1fr}
+  .campaign-area{flex-direction:column}
+  .campaign-controls{width:100%}
+  .poster{width:100%;height:auto;min-height:320px}
+}
+
+
+
+                                                // script.js - inicializa gráficas y funcionalidad de poster (descarga)
+// Datos de ejemplo (puedes modificar o cargar desde un JSON/servicio)
+const sampleData = {
+  months: ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
+  kilos: [120, 150, 180, 220, 260, 300, 280, 250, 230, 210, 190, 170],
+  origins: {
+    "Hogares": 45,
+    "Comercio": 30,
+    "Eventos": 15,
+    "Puntos verdes": 10
+  }
+};
+
+// Crear charts
+let lineChart, pieChart;
+function initCharts(){
+  const lineCtx = document.getElementById('lineChart').getContext('2d');
+  lineChart = new Chart(lineCtx, {
+    type: 'line',
+    data: {
+      labels: sampleData.months,
+      datasets: [{
+        label: 'kg de PET recolectados',
+        data: sampleData.kilos,
+        borderColor: '#1e9b67',
+        backgroundColor: 'rgba(30,155,103,0.12)',
+        fill: true,
+        tension: 0.25,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend:{display:false},
+        tooltip:{mode:'index',intersect:false}
+      },
+      scales: {
+        y: { beginAtZero: true, title:{display:true,text:'Kilogramos'} }
+      }
+    }
+  });
+
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  pieChart = new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: Object.keys(sampleData.origins),
+      datasets: [{
+        data: Object.values(sampleData.origins),
+        backgroundColor: ['#1e9b67','#4dd3a1','#ffc857','#ff6b6b']
+      }]
+    },
+    options: {responsive:true,plugins:{legend:{position:'bottom'}}}
+  });
+}
+
+// Descargar las dos gráficas juntas como PNG (con html2canvas)
+document.getElementById('downloadStatsPNG').addEventListener('click', async () => {
+  // crear un contenedor temporal que contenga los canvas con buena resolución
+  const wrapper = document.createElement('div');
+  wrapper.style.padding = '20px';
+  wrapper.style.background = '#fff';
+  wrapper.style.display = 'inline-block';
+
+  // clonar canvases en nueva resolución
+  const c1 = document.getElementById('lineChart');
+  const c2 = document.getElementById('pieChart');
+
+  // forzar redimensionado para mejor calidad al capturar
+  const clone1 = document.createElement('canvas');
+  clone1.width = c1.width * 2;
+  clone1.height = c1.height * 2;
+  clone1.getContext('2d').drawImage(c1, 0, 0, clone1.width, clone1.height);
+
+  const clone2 = document.createElement('canvas');
+  clone2.width = c2.width * 2;
+  clone2.height = c2.height * 2;
+  clone2.getContext('2d').drawImage(c2, 0, 0, clone2.width, clone2.height);
+
+  wrapper.appendChild(clone1);
+  wrapper.appendChild(document.createElement('br'));
+  wrapper.appendChild(clone2);
+  document.body.appendChild(wrapper);
+
+  // capturar usando html2canvas
+  const blobCanvas = await html2canvas(wrapper, {backgroundColor: null, scale:1.5});
+  blobCanvas.toBlob((blob)=>{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'estadisticas_pet.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    wrapper.remove();
+  }, 'image/png');
+});
+
+// Poster: sincronizar inputs y descargar como PNG
+function initPosterControls(){
+  const mainInput = document.getElementById('mainText');
+  const subInput = document.getElementById('subText');
+  const posterMain = document.getElementById('posterMainText');
+  const posterSub = document.getElementById('posterSubText');
+
+  document.getElementById('renderPoster').addEventListener('click', () => {
+    posterMain.textContent = mainInput.value || 'Recolecta PET, cambia el entorno';
+    posterSub.textContent = subInput.value || '';
+  });
+
+  document.getElementById('downloadPoster').addEventListener('click', async () => {
+    const posterElem = document.getElementById('poster');
+    // usar html2canvas para capturar con buena resolución
+    const canvas = await html2canvas(posterElem, {scale:2, backgroundColor:null});
+    canvas.toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'poster_pet.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  });
+}
+
+// Manejo del formulario (solo ejemplo, evita envío real)
+document.getElementById('contactForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  alert('Gracias. Tu solicitud fue enviada (ejemplo local).');
+  e.target.reset();
+});
+
+// Inicialización al cargar
+window.addEventListener('load', () => {
+  initCharts();
+  initPosterControls();
+});
